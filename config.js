@@ -28,6 +28,10 @@ window.WRAPPED_CONFIG = {
     // false = solo avanza cuando la persona toca la pantalla o desliza.
     // Nota: La portada (Slide 1) y la sorpresa (Slide 7) siempre esperan el clic.
     autoAvance: true,
+
+    // Efectos motion graphics de Nuestra Primera Navidad Juntos
+    nieveActiva: true,
+    lucesNavidadActivas: true,
   },
 
   musica: {
@@ -46,21 +50,21 @@ window.WRAPPED_CONFIG = {
   pareja: {
     nombres: "Tú & Yo",
     fechaInicio: "24 de Junio",
-    fechaCorte: "24 de Noviembre",
-    // Códigos numéricos cortos que flanquean el diseño editorial (como 06 / 11)
+    fechaCorte: "Primera Navidad",
+    // Códigos numéricos cortos que flanquean el diseño editorial
     codigoInicio: "06",
-    codigoFin: "11",
+    codigoFin: "12",
   },
 
   // --------------------------------------------------------------------------
-  // 3. PANTALLA 1: PORTADA DE BIENVENIDA
+  // 3. PANTALLA 1: PORTADA DE BIENVENIDA (EDICIÓN PRIMERA NAVIDAD)
   // --------------------------------------------------------------------------
   slide1_portada: {
-    etiqueta: "24 JUN — 24 NOV • EDICIÓN ANIVERSARIO",
-    titulo: "Nuestro Wrapped: 5 Meses",
+    etiqueta: "24 JUN — DICIEMBRE • NUESTRA PRIMERA NAVIDAD JUNTOS",
+    titulo: "Nuestra Primera: Navidad Juntos",
     subtitulo:
-      "Cinco meses coleccionando risas, miradas cómplices y momentos que quiero repetir siempre.",
-    textoBoton: "Empezar",
+      "De aquel 24 de junio a vivir nuestra primera Navidad juntos: entre luces, risas y abrazos, mi regalo más bonito de este año eres tú.",
+    textoBoton: "Abrir nuestra Navidad",
   },
 
   // --------------------------------------------------------------------------
@@ -178,61 +182,77 @@ window.WRAPPED_CONFIG = {
   },
 
   // --------------------------------------------------------------------------
-  // 8. PANTALLA 6: EL MENSAJE SINCERO
+  // 8. PANTALLA 6: EL MENSAJE SINCERO (PRIMERA NAVIDAD JUNTOS)
   // --------------------------------------------------------------------------
   slide6_mensaje: {
-    encabezado: "Un mensaje para ti",
+    encabezado: "Nuestra primera Navidad juntos",
     saludo: "Mi amor,",
     parrafos: [
-      "Desde aquel 24 de junio hasta hoy, 24 de noviembre, estos 5 meses se han sentido como el capítulo más bonito de mi año.",
-      "Gracias por tu risa, por tu paciencia, por cada abrazo que reinicia el mundo y por hacer que hasta los días más simples valgan la pena cuando estás tú.",
-      "Ojalá este sea apenas el primer resumen de muchísimos meses y años más construyendo recuerdos juntos.",
+      "Llegar a nuestra primera Navidad juntos después de todo lo que hemos vivido desde aquel 24 de junio se siente como el regalo más bonito de mi año.",
+      "Gracias por tu risa, por tu paciencia, por cada abrazo que reinicia el mundo y por hacer que esta época brille distinto solo porque estás a mi lado.",
+      "Que esta primera Navidad sea apenas el comienzo de todos los diciembres, metas y sueños que vamos a construir juntos.",
     ],
-    despedida: "Felices 5 meses. Gracias por elegirme cada día.",
-    firma: "Con todo mi amor ❤️",
+    despedida: "Feliz primera Navidad juntos. Gracias por elegirme cada día.",
+    firma: "Con todo mi amor ❤️🎄",
   },
 
   // --------------------------------------------------------------------------
   // 9. PANTALLA 7: LA SORPRESA FINAL (SISTEMA DE CUPONES SECRETOS)
   // --------------------------------------------------------------------------
-  // Aquí configuras los códigos que tú guardarás en secreto y le irás dando
-  // cuando ella se los gane o te los pida.
-  // - No importa si ella los escribe en mayúsculas o minúsculas ("cita24" o "CITA24").
-  // - Puedes cambiar el código, el título de "Felicidades..." y la explicación,
-  //   e incluso agregar un 4to o 5to cupón copiando uno de los bloques { ... }.
+  // Aquí configuras los códigos que tú guardarás en secreto y le irás dando.
+  // - habilitado: true (permite canjearlo) | false (aún bloqueado para el futuro).
+  // - yaDesbloqueado: true (aparece marcado como ya ganado anteriormente).
+  // - destacadoNuevo: true (resalta en dorado navideño que ya está habilitado).
   slide7_sorpresa: {
-    preTitulo: "Una última cosa...",
-    titulo: "Tu regalo de 5 meses",
+    preTitulo: "Bajo nuestro árbol de Navidad...",
+    titulo: "Tus regalos: Primera Navidad",
     subtitulo:
-      "Tengo 3 cupones secretos guardados para ti. Cuando te dé un código, escríbelo aquí para descubrir qué ganaste:",
-    placeholderInput: "Escribe tu código aquí...",
-    textoBoton: "Desbloquear cupón",
+      "¡El segundo cupón especial de Navidad ya está habilitado! Escribe tu nuevo código secreto para descubrir qué viviremos juntos:",
+    placeholderInput: "Escribe tu código navideño...",
+    textoBoton: "Desbloquear regalo",
     mensajeError:
-      "Ese código no es válido todavía, mi amor. Pídeme una pista o tu código secreto ❤️",
+      "Ese código aún no está bajo el árbol, mi amor. Pídeme tu código secreto de Navidad 🎄❤️",
+    mensajeAunNoHabilitado:
+      "Este cupón sigue envuelto para una próxima ocasión especial 🎁",
 
     cupones: [
       {
-        // CUPÓN 1: Salida especial
+        // CUPÓN 1: Juego (ya entregado anteriormente, sigue accesible)
         codigo: "CITA24",
         etiquetaLista: "Cupón I",
+        habilitado: true,
+        yaDesbloqueado: true,
+        destacadoNuevo: false,
         tituloGanado: "¡Felicidades! Has ganado una entrada para ir a ver el juego de",
         descripcion:
           "Este cupón es una salida juntos al juego que ya compramos las entradas, solo faltaba que tu me dijeras : si o no.",
         notaPie: "Espero tu respuesta • Sin fecha de vencimiento",
       },
       {
-        // CUPÓN 2: Cena romántica
-        codigo: "CENA5M",
-        etiquetaLista: "Cupón II",
-        tituloGanado: "¡Felicidades! Has ganado una cena romántica",
+        // CUPÓN 2: HABILITADO PARA NAVIDAD — Conversación sobre nuestro futuro
+        codigo: "FUTURO27",
+        etiquetaLista: "Cupón II • Navidad",
+        habilitado: true,
+        yaDesbloqueado: false,
+        destacadoNuevo: true,
+        tituloGanado:
+          "¡Felicidades! Has desbloqueado: Nuestra Cita de Futuro y Sueños",
         descripcion:
-          "Este cupón es una cena para celebrar nuestros 5 meses: tú eliges tu restaurante o comida favorita y esta noche invita tu novio.",
-        notaPie: "Incluye postre y todos los abrazos que quieras",
+          "En nuestra primera Navidad juntos, este cupón es una invitación para sentarnos con calma, abrazarnos y hacernos preguntas sinceras sobre el futuro: qué queremos para nuestra relación, para nosotros mismos, nuestras metas y todos los sueños que queremos cumplir en lo personal y como pareja.",
+        preguntasGuia: [
+          "✦ Nuestras metas y sueños personales para este nuevo año",
+          "♥ Qué queremos construir, cuidar y crecer en nuestra relación",
+          "🎄 Los planes, viajes y sueños que queremos lograr juntos como pareja",
+        ],
+        notaPie: "Nuestra Primera Navidad Juntos • Soñando nuestro futuro ❤️",
       },
       {
-        // CUPÓN 3: Antojo + noche de mimos / pelis
+        // CUPÓN 3: Reservado para habilitar más adelante
         codigo: "DESEO5M",
-        etiquetaLista: "Cupón III",
+        etiquetaLista: "Cupón III • Próximamente",
+        habilitado: false,
+        yaDesbloqueado: false,
+        destacadoNuevo: false,
         tituloGanado: "¡Felicidades! Has ganado una tarde de antojos y mimos",
         descripcion:
           "Este cupón es un comodín para consentirte: vale por tu antojo favorito + sesión de pelis (tú eliges qué ver sin que yo me queje) y muchos mimos.",

@@ -46,6 +46,7 @@
   const couponBadgeEl = document.getElementById("s7-coupon-badge");
   const couponUnlockedMsg = document.getElementById("s7-unlocked-msg");
   const couponUnlockedDesc = document.getElementById("s7-unlocked-desc");
+  const couponPromptsEl = document.getElementById("s7-unlocked-prompts");
   const couponExtraNote = document.getElementById("s7-extra-note");
   const btnAnotherCoupon = document.getElementById("btn-another-coupon");
   const btnReplayConfetti = document.getElementById("btn-replay-confetti");
@@ -53,6 +54,7 @@
   const surpriseLocked = document.getElementById("surprise-locked");
   const surpriseUnlocked = document.getElementById("surprise-unlocked");
   const confettiCanvas = document.getElementById("confetti-canvas");
+  const snowCanvas = document.getElementById("snow-canvas");
 
   const COUPON_STORAGE_KEY = "wrapped_5m_cupones_v1";
 
@@ -418,7 +420,7 @@
     document.getElementById("s6-farewell").textContent = s6.despedida;
     document.getElementById("s6-signature").textContent = s6.firma;
 
-    // Slide 7: La sorpresa final (canje de cupones secretos)
+    // Slide 7: La sorpresa final (canje de cupones secretos navideños)
     const s7 = config.slide7_sorpresa;
     document.getElementById("s7-pretitle").textContent = s7.preTitulo;
     renderEditorialTitle(
@@ -431,6 +433,20 @@
       couponInput.placeholder = s7.placeholderInput;
     }
     document.getElementById("s7-btn-text").textContent = s7.textoBoton;
+
+    // Registrar cupones marcados como yaDesbloqueado en config.js
+    if (Array.isArray(s7.cupones)) {
+      s7.cupones.forEach((c) => {
+        if (c.yaDesbloqueado) {
+          state.unlockedCodes.add(normalizeCouponCode(c.codigo));
+        }
+      });
+    }
+
+    if (config.configuracion && config.configuracion.lucesNavidadActivas === false) {
+      phoneFrame.classList.add("lights-off");
+    }
+
     renderCouponSlots();
   }
 
@@ -453,16 +469,32 @@
         btn.type = "button";
         btn.className = "coupon-slot is-unlocked";
         btn.textContent = `✓ ${labelText}`;
-        btn.title = "Toca para volver a ver tu premio";
+        btn.title = "Toca para volver a ver tu regalo";
         btn.addEventListener("click", (e) => {
           e.stopPropagation();
           revealCouponReward(cupon, false);
         });
         couponSlotsEl.appendChild(btn);
+      } else if (cupon.habilitado === false) {
+        const span = document.createElement("span");
+        span.className = "coupon-slot is-disabled-future";
+        span.textContent = `🔒 ${labelText}`;
+        couponSlotsEl.appendChild(span);
+      } else if (cupon.destacadoNuevo) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "coupon-slot is-featured-new";
+        btn.textContent = `🎄 ${labelText} • ¡Habilitado!`;
+        btn.title = "Escribe tu código arriba para abrirlo";
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          couponInput.focus();
+        });
+        couponSlotsEl.appendChild(btn);
       } else {
         const span = document.createElement("span");
         span.className = "coupon-slot";
-        span.textContent = `🔒 ${labelText}`;
+        span.textContent = `🎁 ${labelText}`;
         couponSlotsEl.appendChild(span);
       }
     });
@@ -474,9 +506,27 @@
     couponInput.blur();
     state.surpriseRevealed = true;
 
-    couponBadgeEl.textContent = `cupón desbloqueado • ${String(cupon.codigo).toUpperCase()}`;
+    couponBadgeEl.textContent = `regalo desbloqueado • ${String(cupon.codigo).toUpperCase()}`;
     couponUnlockedMsg.textContent = cupon.tituloGanado;
     couponUnlockedDesc.textContent = cupon.descripcion || "";
+
+    if (
+      couponPromptsEl &&
+      Array.isArray(cupon.preguntasGuia) &&
+      cupon.preguntasGuia.length > 0
+    ) {
+      couponPromptsEl.innerHTML = "";
+      cupon.preguntasGuia.forEach((item) => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        couponPromptsEl.appendChild(li);
+      });
+      couponPromptsEl.hidden = false;
+    } else if (couponPromptsEl) {
+      couponPromptsEl.innerHTML = "";
+      couponPromptsEl.hidden = true;
+    }
+
     couponExtraNote.textContent = cupon.notaPie || "";
     couponExtraNote.hidden = !cupon.notaPie;
 
@@ -485,10 +535,10 @@
     updateProgressUI(state.totalSlides - 1, 100);
 
     if (fullCelebration) {
-      confetti.spawnBurst(155);
-      setTimeout(() => confetti.spawnBurst(90), 360);
+      confetti.spawnBurst(165);
+      setTimeout(() => confetti.spawnBurst(95), 360);
     } else {
-      confetti.spawnBurst(75);
+      confetti.spawnBurst(80);
     }
   }
 
@@ -1041,13 +1091,124 @@
   };
 
   // --------------------------------------------------------------------------
-  // 6. CONFETI EN PANTALLA COMPLETA (PALETA CARMESÍ, ROSA Y MARFIL)
+  // 6. NIEVE NAVIDEÑA & POLVO DORADO (60FPS) + CONFETI FESTIVO
   // --------------------------------------------------------------------------
+  const snowfall = {
+    ctx: snowCanvas ? snowCanvas.getContext("2d") : null,
+    flakes: [],
+    animId: null,
+    active: false,
+
+    resize() {
+      if (!snowCanvas || !this.ctx) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      snowCanvas.width = Math.floor(window.innerWidth * dpr);
+      snowCanvas.height = Math.floor(window.innerHeight * dpr);
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    },
+
+    init() {
+      if (!this.ctx) return;
+      if (config.configuracion && config.configuracion.nieveActiva === false) {
+        return;
+      }
+      this.resize();
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const count = Math.min(62, Math.max(36, Math.floor(w / 18)));
+
+      this.flakes = [];
+      for (let i = 0; i < count; i++) {
+        const typeRand = Math.random();
+        const kind =
+          typeRand < 0.24 ? "crystal" : typeRand < 0.42 ? "gold" : "soft";
+        this.flakes.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: kind === "crystal" ? 3.2 + Math.random() * 2.6 : 1.4 + Math.random() * 2.4,
+          vy: kind === "gold" ? 0.25 + Math.random() * 0.45 : 0.45 + Math.random() * 0.85,
+          swayAmp: 0.3 + Math.random() * 0.55,
+          swayFreq: 0.008 + Math.random() * 0.014,
+          phase: Math.random() * Math.PI * 2,
+          rot: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.018,
+          alpha: kind === "gold" ? 0.35 + Math.random() * 0.4 : 0.32 + Math.random() * 0.48,
+          kind,
+        });
+      }
+
+      this.active = true;
+      this.animate();
+    },
+
+    drawCrystalFlake(ctx, r) {
+      ctx.beginPath();
+      for (let a = 0; a < 3; a++) {
+        const ang = (a * Math.PI) / 3;
+        const dx = Math.cos(ang) * r;
+        const dy = Math.sin(ang) * r;
+        ctx.moveTo(-dx, -dy);
+        ctx.lineTo(dx, dy);
+      }
+      ctx.stroke();
+    },
+
+    animate() {
+      if (!this.active || !this.ctx) return;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      this.ctx.clearRect(0, 0, w, h);
+
+      for (let i = 0; i < this.flakes.length; i++) {
+        const f = this.flakes[i];
+        f.phase += f.swayFreq;
+        f.y += f.vy;
+        f.x += Math.sin(f.phase) * f.swayAmp;
+        f.rot += f.rotSpeed;
+
+        if (f.y > h + 12) {
+          f.y = -10;
+          f.x = Math.random() * w;
+        }
+        if (f.x > w + 12) f.x = -10;
+        if (f.x < -12) f.x = w + 10;
+
+        this.ctx.save();
+        this.ctx.translate(f.x, f.y);
+
+        if (f.kind === "crystal") {
+          this.ctx.rotate(f.rot);
+          this.ctx.globalAlpha = f.alpha;
+          this.ctx.strokeStyle = "#d8e6f2";
+          this.ctx.lineWidth = 1;
+          this.drawCrystalFlake(this.ctx, f.r);
+        } else if (f.kind === "gold") {
+          const pulse = 0.65 + 0.35 * Math.sin(f.phase * 2.2);
+          this.ctx.globalAlpha = f.alpha * pulse;
+          this.ctx.fillStyle = "#e6be5a";
+          this.ctx.beginPath();
+          this.ctx.arc(0, 0, f.r, 0, Math.PI * 2);
+          this.ctx.fill();
+        } else {
+          this.ctx.globalAlpha = f.alpha;
+          this.ctx.fillStyle = "#ffffff";
+          this.ctx.beginPath();
+          this.ctx.arc(0, 0, f.r, 0, Math.PI * 2);
+          this.ctx.fill();
+        }
+
+        this.ctx.restore();
+      }
+
+      this.animId = requestAnimationFrame(() => this.animate());
+    },
+  };
+
   const confetti = {
     ctx: confettiCanvas.getContext("2d"),
     particles: [],
     animId: null,
-    colors: ["#821118", "#b3242e", "#e2c2c2", "#fcfaf7", "#d4af37", "#e8a598"],
+    colors: ["#821118", "#194532", "#c99b3b", "#f4dc9c", "#ffffff", "#b31924"],
 
     resize() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1065,20 +1226,28 @@
       for (let i = 0; i < count; i++) {
         const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.35;
         const speed = 5 + Math.random() * 11;
-        const isHeart = Math.random() < 0.22;
+        const shapeRoll = Math.random();
+        const shape =
+          shapeRoll < 0.2
+            ? "heart"
+            : shapeRoll < 0.42
+            ? "star"
+            : shapeRoll < 0.56
+            ? "snow"
+            : "ribbon";
 
         this.particles.push({
-          x: originX + (Math.random() - 0.5) * 80,
+          x: originX + (Math.random() - 0.5) * 85,
           y: originY + (Math.random() - 0.5) * 40,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed - Math.random() * 4,
-          size: isHeart ? 7 + Math.random() * 5 : 6 + Math.random() * 6,
+          size: shape === "ribbon" ? 6 + Math.random() * 6 : 7 + Math.random() * 5,
           color: this.colors[Math.floor(Math.random() * this.colors.length)],
           rotation: Math.random() * Math.PI * 2,
           rotSpeed: (Math.random() - 0.5) * 0.2,
           tilt: Math.random() * Math.PI,
           tiltSpeed: 0.06 + Math.random() * 0.08,
-          isHeart,
+          shape,
           alpha: 1,
         });
       }
@@ -1097,6 +1266,34 @@
       ctx.fill();
     },
 
+    drawStar(ctx, size) {
+      const outer = size * 0.72;
+      const inner = outer * 0.36;
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const r = i % 2 === 0 ? outer : inner;
+        const a = (i * Math.PI) / 4;
+        const x = Math.cos(a) * r;
+        const y = Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fill();
+    },
+
+    drawSnow(ctx, size) {
+      const r = size * 0.62;
+      ctx.beginPath();
+      for (let a = 0; a < 3; a++) {
+        const ang = (a * Math.PI) / 3;
+        ctx.moveTo(-Math.cos(ang) * r, -Math.sin(ang) * r);
+        ctx.lineTo(Math.cos(ang) * r, Math.sin(ang) * r);
+      }
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    },
+
     animate() {
       const w = window.innerWidth;
       const h = window.innerHeight;
@@ -1104,7 +1301,7 @@
 
       for (let i = this.particles.length - 1; i >= 0; i--) {
         const p = this.particles[i];
-        p.vy += 0.22;
+        p.vy += 0.21;
         p.vx *= 0.985;
         p.x += p.vx;
         p.y += p.vy;
@@ -1126,9 +1323,14 @@
         this.ctx.rotate(p.rotation);
         this.ctx.scale(1, Math.cos(p.tilt));
         this.ctx.fillStyle = p.color;
+        this.ctx.strokeStyle = p.color;
 
-        if (p.isHeart) {
+        if (p.shape === "heart") {
           this.drawHeart(this.ctx, p.size);
+        } else if (p.shape === "star") {
+          this.drawStar(this.ctx, p.size);
+        } else if (p.shape === "snow") {
+          this.drawSnow(this.ctx, p.size);
         } else {
           this.ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size * 0.55);
         }
@@ -1205,6 +1407,17 @@
         return;
       }
 
+      if (matched.habilitado === false) {
+        couponFeedback.textContent =
+          config.slide7_sorpresa.mensajeAunNoHabilitado ||
+          "Este cupón sigue envuelto para una próxima sorpresa 🎁";
+        couponFeedback.hidden = false;
+        couponInput.classList.remove("is-error");
+        void couponInput.offsetWidth;
+        couponInput.classList.add("is-error");
+        return;
+      }
+
       couponFeedback.hidden = true;
       couponInput.classList.remove("is-error");
       couponInput.value = "";
@@ -1245,7 +1458,11 @@
     music.init();
     music.syncUI();
     confetti.resize();
-    window.addEventListener("resize", () => confetti.resize());
+    snowfall.init();
+    window.addEventListener("resize", () => {
+      confetti.resize();
+      snowfall.resize();
+    });
     setupGestures();
     setupButtons();
     goToSlide(0);

@@ -3,18 +3,22 @@
    ========================================================================== */
 
 :root {
-  /* Paleta Editorial (inspirada en referencia carmesí + papel porcelana) */
-  --crimson-frame: #7c0d14;
-  --crimson-deep: #62080e;
+  /* Paleta Editorial Navideña (carmesí terciopelo + pino + oro champagne + porcelana) */
+  --crimson-frame: #6e0b12;
+  --crimson-deep: #4c060b;
   --crimson-ink: #821118;
-  --paper-white: #fcfaf7;
+  --pine-green: #194532;
+  --pine-light: #255f46;
+  --gold-holiday: #c99b3b;
+  --gold-light: #f4dc9c;
+  --paper-white: #fdfaf5;
   --paper-pure: #ffffff;
   --ink-dark: #211b1b;
-  --ink-taupe: #847371;
-  --ink-soft: #9e8e8c;
-  --blush-pink: #e2c2c2;
+  --ink-taupe: #7d6d6b;
+  --ink-soft: #9b8b89;
+  --blush-pink: #dfc0b8;
   --blush-line: rgba(130, 17, 24, 0.16);
-  --ribbon-stroke: #dfd4d4;
+  --ribbon-stroke: #dec9b8;
 
   /* Familias Tipográficas */
   --font-editorial: "Cormorant Garamond", Georgia, serif;
@@ -57,6 +61,8 @@ body {
   align-items: center;
   justify-content: center;
   background:
+    radial-gradient(circle at 18% 15%, rgba(25, 69, 50, 0.42) 0%, transparent 45%),
+    radial-gradient(circle at 82% 85%, rgba(201, 155, 59, 0.18) 0%, transparent 45%),
     radial-gradient(circle at 50% 45%, #8a1018 0%, var(--crimson-frame) 55%, var(--crimson-deep) 100%);
   overflow: hidden;
 }
@@ -66,7 +72,7 @@ body {
   width: 100%;
   height: 100dvh;
   padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
-  background: var(--crimson-frame);
+  background: linear-gradient(160deg, #7c0d15 0%, #5c080e 65%, #173628 100%);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -80,10 +86,10 @@ body {
     height: min(92dvh, 845px);
     padding: 14px;
     border-radius: 30px;
-    background: var(--crimson-frame);
     box-shadow:
-      0 28px 80px rgba(25, 2, 4, 0.55),
-      0 0 0 1px rgba(255, 255, 255, 0.14);
+      0 30px 90px rgba(18, 2, 4, 0.65),
+      0 0 40px rgba(201, 155, 59, 0.16),
+      0 0 0 1.2px rgba(244, 220, 156, 0.35);
   }
 }
 
@@ -91,11 +97,16 @@ body {
   position: relative;
   width: 100%;
   height: 100%;
-  background: var(--paper-white);
+  background:
+    radial-gradient(circle at 50% 0%, rgba(244, 220, 156, 0.18) 0%, transparent 48%),
+    var(--paper-white);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  box-shadow: inset 0 0 0 1px rgba(130, 17, 24, 0.08);
+  box-shadow:
+    inset 0 0 0 1px rgba(201, 155, 59, 0.42),
+    inset 0 0 0 5px var(--paper-white),
+    inset 0 0 0 6px rgba(130, 17, 24, 0.13);
 }
 
 @media (min-width: 520px) {
@@ -104,7 +115,17 @@ body {
   }
 }
 
-/* Confeti en toda la pantalla */
+/* Canvas de nieve suave y polvo dorado */
+#snow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 45;
+  pointer-events: none;
+}
+
+/* Confeti festivo en toda la pantalla */
 #confetti-canvas {
   position: fixed;
   inset: 0;
@@ -112,6 +133,125 @@ body {
   height: 100%;
   z-index: 90;
   pointer-events: none;
+}
+
+/* ==========================================================================
+   DECORACIÓN NAVIDEÑA MOTION GRAPHICS (GUIRNALDA, LUCES Y ORNAMENTOS)
+   ========================================================================== */
+
+.christmas-stage-decor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 26;
+  overflow: hidden;
+}
+
+.christmas-garland-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 24px;
+}
+
+.fairy-bulb {
+  fill: #ffe699;
+  filter: drop-shadow(0 0 5px rgba(255, 200, 75, 0.95));
+  animation: fairyTwinkle 2.4s ease-in-out infinite alternate;
+}
+
+.bulb-1 { animation-delay: 0s; }
+.bulb-2 { animation-delay: 0.45s; fill: #ffd27d; }
+.bulb-3 { animation-delay: 0.9s; }
+.bulb-4 { animation-delay: 1.35s; fill: #fff1bf; }
+.bulb-5 { animation-delay: 0.3s; }
+.bulb-6 { animation-delay: 1.1s; fill: #ffd27d; }
+.bulb-7 { animation-delay: 0.7s; }
+
+.lights-off .fairy-bulb {
+  animation: none;
+  opacity: 0.35;
+  filter: none;
+}
+
+@keyframes fairyTwinkle {
+  0% {
+    opacity: 0.42;
+    transform: scale(0.88);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+.hanging-ornament {
+  position: absolute;
+  top: 0;
+  transform-origin: 50% 0%;
+  filter: drop-shadow(0 4px 8px rgba(33, 27, 27, 0.12));
+}
+
+.ornament-left {
+  left: 5px;
+  width: 25px;
+  height: auto;
+  animation: pendulumLeft 4.6s ease-in-out infinite alternate;
+}
+
+.ornament-right {
+  right: 5px;
+  width: 23px;
+  height: auto;
+  animation: pendulumRight 5.3s ease-in-out infinite alternate;
+}
+
+@keyframes pendulumLeft {
+  0% { transform: rotate(-4.5deg); }
+  100% { transform: rotate(4.5deg); }
+}
+
+@keyframes pendulumRight {
+  0% { transform: rotate(4deg); }
+  100% { transform: rotate(-4deg); }
+}
+
+.corner-holly {
+  position: absolute;
+  bottom: 2px;
+  width: 40px;
+  height: 40px;
+  opacity: 0.92;
+}
+
+.corner-holly-left {
+  left: 2px;
+}
+
+.corner-holly-right {
+  right: 2px;
+}
+
+.twinkle-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: starSparkle 2.8s ease-in-out infinite;
+}
+
+.twinkle-star.delay-alt {
+  animation-delay: 1.4s;
+}
+
+@keyframes starSparkle {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(0.78) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18) rotate(18deg);
+  }
 }
 
 /* ==========================================================================
@@ -244,10 +384,10 @@ body {
 .stories-header {
   position: relative;
   z-index: 30;
-  padding: 12px 16px 6px;
+  padding: 20px 24px 6px;
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
@@ -259,7 +399,7 @@ body {
 }
 
 .progress-segment {
-  height: 2px;
+  height: 2.5px;
   border-radius: 999px;
   background: rgba(130, 17, 24, 0.16);
   overflow: hidden;
@@ -271,9 +411,16 @@ body {
   position: absolute;
   inset: 0;
   width: 0%;
-  background: var(--crimson-ink);
+  background: linear-gradient(90deg, var(--crimson-ink), var(--gold-holiday), var(--crimson-ink));
+  background-size: 200% 100%;
+  animation: progressShimmer 3.2s linear infinite;
   border-radius: 999px;
   transition: width 0.08s linear;
+}
+
+@keyframes progressShimmer {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
 }
 
 .progress-segment.is-completed .progress-fill {
@@ -536,17 +683,44 @@ body {
   align-items: center;
   justify-content: center;
   text-align: center;
-  gap: clamp(14px, 2.4dvh, 22px);
+  gap: clamp(10px, 2dvh, 18px);
   padding-bottom: 10px;
+}
+
+.christmas-crest {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.95rem;
+  color: var(--gold-holiday);
+  animation: gentleFloat 3.4s ease-in-out infinite;
+}
+
+.crest-star {
+  display: inline-block;
+  animation: starSparkle 2.6s ease-in-out infinite;
+}
+
+.crest-tree {
+  font-size: 1.15rem;
+  filter: drop-shadow(0 2px 6px rgba(25, 69, 50, 0.25));
+}
+
+@keyframes gentleFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
 }
 
 .editorial-tag {
   font-family: var(--font-micro);
-  font-size: 0.62rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--ink-taupe);
+  color: var(--pine-green);
+  padding: 3px 10px;
+  border-top: 1px solid rgba(201, 155, 59, 0.4);
+  border-bottom: 1px solid rgba(201, 155, 59, 0.4);
 }
 
 .cover-hero {
@@ -555,7 +729,21 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: clamp(14px, 2.5dvh, 26px) 0;
+  padding: clamp(14px, 2.4dvh, 24px) 0;
+}
+
+.hero-starburst {
+  position: absolute;
+  width: min(195px, 54vw);
+  height: auto;
+  pointer-events: none;
+  z-index: 0;
+  animation: slowOrbit 30s linear infinite;
+}
+
+@keyframes slowOrbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 .ribbon-illustration {
@@ -600,20 +788,45 @@ body {
 }
 
 .btn-editorial {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
   padding: 12px 30px;
-  border: 1.25px solid var(--crimson-ink);
-  background: var(--crimson-ink);
+  border: 1.25px solid var(--gold-holiday);
+  background: linear-gradient(135deg, var(--crimson-ink) 0%, #680b11 100%);
   color: #fff;
   font-family: var(--font-editorial);
   font-size: 1.08rem;
   font-weight: 500;
   letter-spacing: 0.05em;
   cursor: pointer;
+  box-shadow: 0 6px 18px rgba(130, 17, 24, 0.22);
   transition: background 0.22s ease, color 0.22s ease, transform 0.18s ease;
+}
+
+.btn-editorial::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(244, 220, 156, 0.35) 50%,
+    transparent 100%
+  );
+  animation: buttonSheen 3.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes buttonSheen {
+  0%, 55% { left: -120%; }
+  100% { left: 160%; }
 }
 
 .btn-editorial:hover {
@@ -973,24 +1186,24 @@ body {
 
 .edge-star {
   position: absolute;
-  width: 58px;
-  height: 58px;
-  color: var(--blush-pink);
-  opacity: 0.72;
+  width: 60px;
+  height: 60px;
+  color: var(--gold-holiday);
+  opacity: 0.38;
   pointer-events: none;
   z-index: 0;
 }
 
 .edge-star-left {
-  top: 8%;
-  left: -22px;
-  transform: rotate(-12deg);
+  top: 9%;
+  left: -20px;
+  animation: slowOrbit 26s linear infinite;
 }
 
 .edge-star-right {
   top: 22%;
-  right: -24px;
-  transform: rotate(15deg);
+  right: -22px;
+  animation: slowOrbit 32s linear infinite reverse;
 }
 
 .soundtrack-layout {
@@ -1481,18 +1694,48 @@ body {
   background: rgba(130, 17, 24, 0.12);
 }
 
-/* Cupón editorial revelado */
+.coupon-slot.is-featured-new {
+  border: 1.25px solid var(--gold-holiday);
+  background: linear-gradient(
+    135deg,
+    rgba(201, 155, 59, 0.16),
+    rgba(25, 69, 50, 0.08)
+  );
+  color: var(--pine-green);
+  font-weight: 600;
+  animation: festiveBadgePulse 2.2s ease-in-out infinite;
+}
+
+.coupon-slot.is-disabled-future {
+  opacity: 0.58;
+}
+
+@keyframes festiveBadgePulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(201, 155, 59, 0.35);
+    transform: translateY(0);
+  }
+  50% {
+    box-shadow: 0 0 12px 2px rgba(201, 155, 59, 0.32);
+    transform: translateY(-1px);
+  }
+}
+
+/* Cupón editorial navideño revelado */
 .coupon-card {
   width: 100%;
-  background: var(--paper-pure);
+  background:
+    radial-gradient(circle at 50% 0%, rgba(244, 220, 156, 0.18), transparent 60%),
+    var(--paper-pure);
   border: 1.5px solid var(--crimson-ink);
-  outline: 1px dashed rgba(130, 17, 24, 0.38);
-  outline-offset: -8px;
-  padding: clamp(20px, 2.8dvh, 26px) 18px;
+  outline: 1px dashed var(--gold-holiday);
+  outline-offset: -7px;
+  padding: clamp(16px, 2.4dvh, 22px) 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  box-shadow: 0 14px 34px rgba(110, 11, 18, 0.12);
   animation: revealCard 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
@@ -1502,25 +1745,67 @@ body {
 }
 
 .coupon-heart {
-  font-size: 1.55rem;
+  font-size: 1.35rem;
   color: var(--crimson-ink);
   line-height: 1;
+  letter-spacing: 0.12em;
 }
 
 .coupon-message {
   font-family: var(--font-editorial);
-  font-size: clamp(1.22rem, 4.8vw, 1.44rem);
+  font-size: clamp(1.16rem, 4.6vw, 1.38rem);
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.22;
   color: var(--crimson-ink);
 }
 
 .coupon-description {
   font-family: var(--font-editorial);
-  font-size: clamp(0.98rem, 3.8vw, 1.08rem);
-  line-height: 1.48;
+  font-size: clamp(0.92rem, 3.6vw, 1.02rem);
+  line-height: 1.44;
   color: var(--ink-dark);
-  max-width: 31ch;
+  max-width: 34ch;
+}
+
+/* Lista animada de temas/preguntas sobre el futuro (FUTURO27) */
+.coupon-prompts {
+  list-style: none;
+  width: 100%;
+  max-width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 2px 0;
+  text-align: left;
+}
+
+.coupon-prompts[hidden] {
+  display: none;
+}
+
+.coupon-prompts li {
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: clamp(0.84rem, 3.3vw, 0.92rem);
+  line-height: 1.32;
+  color: var(--pine-green);
+  background: rgba(201, 155, 59, 0.1);
+  border-left: 2.5px solid var(--gold-holiday);
+  padding: 5px 9px;
+  opacity: 0;
+  transform: translateX(-8px);
+  animation: promptSlideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.coupon-prompts li:nth-child(1) { animation-delay: 0.18s; }
+.coupon-prompts li:nth-child(2) { animation-delay: 0.32s; }
+.coupon-prompts li:nth-child(3) { animation-delay: 0.46s; }
+
+@keyframes promptSlideIn {
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 .coupon-extra {
